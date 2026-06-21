@@ -1,0 +1,27 @@
+# Optional free cron via GitHub Actions (alternative to cron-job.org).
+# Calls your deployed /api/cron/tick every 5 minutes.
+#
+# Setup: repo → Settings → Secrets and variables → Actions:
+#   - Variable  BOT_URL      = https://your-app.vercel.app
+#   - Secret    CRON_SECRET  = your CRON_SECRET value
+#
+# Note: GitHub's scheduler is best-effort (can run late / skip under load),
+# so for tighter timing prefer cron-job.org (1-minute interval).
+
+name: bot-tick
+
+on:
+  schedule:
+    - cron: "*/5 * * * *" # every 5 minutes (GitHub minimum)
+  workflow_dispatch: {}
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call cron endpoint
+        run: |
+          curl -fsS -X POST \
+            "${{ vars.BOT_URL }}/api/cron/tick?key=${{ secrets.CRON_SECRET }}" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            && echo "" && echo "tick sent"
